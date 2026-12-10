@@ -1,0 +1,277 @@
+diff --git a/configs/neox_arguments.md b/configs/neox_arguments.md
+index 4d37738..cb5b56b 100644
+--- a/configs/neox_arguments.md
++++ b/configs/neox_arguments.md
+@@ -630,6 +630,9 @@ Model Arguments
+     query_pre_attn_scalar ** -0.5 (1/12 for Gemma 2 27B), and Gemma 4 uses 1.0. Applies to
+     global, flash and Transformer Engine attention, but not to the tiny attention in gMLP and
+     aMLP layers. Not supported with mup or completep, which set their own 1 / head_dim scale.
++    Standard-parameterization checkpoints record the effective scale and require the same
++    scale on resume. HF export requires the target model's default scale. For older
++    checkpoints without this metadata, use the original training configuration.
+ 
+ - **use_cpu_initialization**: bool
+ 
+diff --git a/megatron/checkpointing.py b/megatron/checkpointing.py
+index e85af5d..b4da074 100644
+--- a/megatron/checkpointing.py
++++ b/megatron/checkpointing.py
+@@ -49,12 +49,30 @@ from pathlib import Path
+ from pprint import pformat
+ 
+ 
++def _checkpoint_attention_softmax_scale(neox_args):
++    scale = neox_args.attention_softmax_scale
++    if neox_args.parameterization == "sp":
++        default = (neox_args.hidden_size / neox_args.num_attention_heads) ** -0.5
++        # Allow for roundoff when the caller spells the default as 1 / sqrt(head_dim).
++        if scale is None or math.isclose(scale, default, rel_tol=1e-15):
++            return default
++    return scale
++
++
+ def check_checkpoint_args(neox_args, checkpoint_args):
+     """Ensure fixed arguments for a model are the same for the input
+     arguments and the one retrieved from checkpoint."""
+ 
+     assert isinstance(checkpoint_args, dict), "args stored in checkpoint is a dict"
+     for checkpoint_arg_name, checkpoint_arg_value in checkpoint_args.items():
++        if checkpoint_arg_name == "attention_softmax_scale":
++            scale = _checkpoint_attention_softmax_scale(neox_args)
++            if scale != checkpoint_arg_value:
++                raise ValueError(
++                    "attention_softmax_scale mismatch: checkpoint scale is "
++                    f"{checkpoint_arg_value}, requested scale is {scale}."
++                )
++            continue
+         args_value = getattr(neox_args, checkpoint_arg_name)
+         error_message = "{} value from checkpoint ({}) is not equal to the currently set argument value ({}).".format(
+             checkpoint_arg_name, checkpoint_arg_value, args_value
+@@ -185,6 +203,7 @@ def save_ds_checkpoint(iteration, model, neox_args):
+             "num_layers": neox_args.num_layers,
+             "hidden_size": neox_args.hidden_size,
+             "num_attention_heads": neox_args.num_attention_heads,
++            "attention_softmax_scale": _checkpoint_attention_softmax_scale(neox_args),
+             "max_position_embeddings": neox_args.max_position_embeddings,
+             "make_vocab_size_divisible_by": neox_args.make_vocab_size_divisible_by,
+             "padded_vocab_size": neox_args.padded_vocab_size,
+diff --git a/megatron/neox_arguments/neox_args.py b/megatron/neox_arguments/neox_args.py
+index caff704..0ca5560 100644
+--- a/megatron/neox_arguments/neox_args.py
++++ b/megatron/neox_arguments/neox_args.py
+@@ -408,6 +408,9 @@ class NeoXArgsModel(NeoXArgsTemplate):
+     query_pre_attn_scalar ** -0.5 (1/12 for Gemma 2 27B), and Gemma 4 uses 1.0. Applies to
+     global, flash and Transformer Engine attention, but not to the tiny attention in gMLP and
+     aMLP layers. Not supported with mup or completep, which set their own 1 / head_dim scale.
++    Standard-parameterization checkpoints record the effective scale and require the same
++    scale on resume. HF export requires the target model's default scale. For older
++    checkpoints without this metadata, use the original training configuration.
+     """
+ 
+     use_cpu_initialization: bool = False
+diff --git a/tests/unit/test_attention_softmax_scale.py b/tests/unit/test_attention_softmax_scale.py
+index fbceb57..bfea81f 100644
+--- a/tests/unit/test_attention_softmax_scale.py
++++ b/tests/unit/test_attention_softmax_scale.py
+@@ -16,11 +16,13 @@ import math
+ from contextlib import nullcontext
+ from copy import deepcopy
+ from types import SimpleNamespace
++from unittest.mock import Mock
+ 
+ import pytest
+ import torch
+ 
+ from megatron import mpu
++from megatron.checkpointing import check_checkpoint_args, save_ds_checkpoint
+ from megatron.model.gpt2_model import gpt2_attention_mask_func
+ from megatron.model.transformer import ParallelSelfAttention, _get_attention_scaling
+ from megatron.neox_arguments import NeoXArgs
+@@ -167,6 +169,60 @@ def test_attention_softmax_scale_rejects_mup(parameterization):
+         )
+ 
+ 
++@pytest.mark.cpu
++@pytest.mark.parametrize("saved_scale", [None, 0.25, 1.0])
++def test_checkpoint_enforces_attention_scale(monkeypatch, saved_scale):
++    args = _make_neox_args(
++        hidden_size=64,
++        num_attention_heads=4,
++        attention_softmax_scale=saved_scale,
++        no_save_rng=True,
++    )
++    monkeypatch.setattr(torch.distributed, "get_rank", lambda: 0)
++    model = Mock()
++    save_ds_checkpoint(2, model, args)
++    saved = model.save_checkpoint.call_args.kwargs["client_state"]["args"]
++    expected = 0.25 if saved_scale is None else saved_scale
++    assert saved["attention_softmax_scale"] == expected
++
++    for requested in (None, 0.25, 0.5, 1.0):
++        args.attention_softmax_scale = requested
++        if (0.25 if requested is None else requested) == expected:
++            check_checkpoint_args(args, saved)
++        else:
++            with pytest.raises(ValueError, match="attention_softmax_scale mismatch"):
++                check_checkpoint_args(args, saved)
++
++    # Older checkpoints can still be loaded with their original configuration.
++    del saved["attention_softmax_scale"]
++    args.attention_softmax_scale = saved_scale
++    check_checkpoint_args(args, saved)
++
++
++@pytest.mark.cpu
++def test_resume_accepts_equivalent_default_scale():
++    args = _make_neox_args(
++        hidden_size=256,
++        num_attention_heads=2,
++        attention_softmax_scale=1 / math.sqrt(128),
++    )
++    check_checkpoint_args(args, {"attention_softmax_scale": 128**-0.5})
++
++
++@pytest.mark.cpu
++@pytest.mark.parametrize("parameterization", ["mup", "completep"])
++def test_resume_preserves_parameterization_specific_scale(parameterization):
++    args = _make_neox_args(
++        parameterization=parameterization,
++        mup_base_hidden_size=64,
++        mup_base_num_layers=2,
++        optimizer={"type": "adam", "params": {"lr": 0.001}},
++    )
++    check_checkpoint_args(args, {"attention_softmax_scale": None})
++    with pytest.raises(ValueError, match="attention_softmax_scale mismatch"):
++        check_checkpoint_args(args, {"attention_softmax_scale": 1.0})
++
++
+ def _export_config(**updates):
+     config = {
+         "num-layers": 1,
+@@ -200,6 +256,27 @@ def test_export_accepts_the_default_scale():
+     assert hf_config.num_attention_heads == 2
+ 
+ 
++@pytest.mark.cpu
++@pytest.mark.parametrize("sequential", [False, True])
++@pytest.mark.parametrize("yaml_scale", [None, 0.5])
++def test_export_checks_the_saved_attention_scale(tmp_path, sequential, yaml_scale):
++    # For PP the rank file holds client state and the model weights live in layer files.
++    state = {"args": {"attention_softmax_scale": 1.0}}
++    if sequential:
++        state["module"] = {}
++    torch.save(state, tmp_path / "mp_rank_00_model_states.pt")
++    config = _export_config()
++    if yaml_scale is not None:
++        config["attention-softmax-scale"] = yaml_scale
++    with pytest.raises(
++        NotImplementedError, match="Checkpoint attention_softmax_scale=1.0"
++    ):
++        convert_neox_to_hf.convert(
++            tmp_path, config, tmp_path / "hf", sequential=sequential
++        )
++    assert not (tmp_path / "hf").exists()
++
++
+ @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+ @torch.no_grad()
+ def test_te_softmax_scale_matches_dot_product_attention_init():
+diff --git a/tests/unit/test_convert_neox_to_hf_pipeline.py b/tests/unit/test_convert_neox_to_hf_pipeline.py
+index 09c8c18..8fd153b 100644
+--- a/tests/unit/test_convert_neox_to_hf_pipeline.py
++++ b/tests/unit/test_convert_neox_to_hf_pipeline.py
+@@ -31,9 +31,12 @@ def save_layer(path, layer_idx, state_dict):
+ 
+ 
+ @pytest.mark.parametrize("num_layers", [1, 2])
+-def test_convert_pipeline_checkpoint(tmp_path, num_layers):
++@pytest.mark.parametrize("saved_args", [None, {"attention_softmax_scale": 0.5}])
++def test_convert_pipeline_checkpoint(tmp_path, num_layers, saved_args):
+     ckpt_dir = tmp_path / "ckpt"
+     ckpt_dir.mkdir()
++    if saved_args is not None:
++        torch.save({"args": saved_args}, ckpt_dir / "mp_rank_00_model_states.pt")
+ 
+     # Pipeline layout: embedding at 0, transformer blocks from 2, final norm after them.
+     embedding = torch.randn(VOCAB, HIDDEN)
+diff --git a/tools/ckpts/convert_neox_to_hf.py b/tools/ckpts/convert_neox_to_hf.py
+index 90f36b1..52ab680 100644
+--- a/tools/ckpts/convert_neox_to_hf.py
++++ b/tools/ckpts/convert_neox_to_hf.py
+@@ -15,6 +15,7 @@
+ import math
+ import os
+ import sys
++import zipfile
+ 
+ import yaml
+ import argparse
+@@ -282,6 +283,20 @@ def get_key(loaded_config, key, default=None):
+             return default
+ 
+ 
++def _check_hf_attention_scale(scale, neox_config, architecture, source):
++    if scale is None:
++        return
++    head_dim = get_key(neox_config, "hidden-size") / get_key(
++        neox_config, "num-attention-heads"
++    )
++    if not math.isclose(scale, head_dim**-0.5, rel_tol=1e-6):
++        raise NotImplementedError(
++            f"{source} attention_softmax_scale={scale} cannot be exported to "
++            f"'{architecture}': its HF attention always scales scores by "
++            f"1 / sqrt(head_dim) = {head_dim**-0.5:.6g}."
++        )
++
++
+ def create_config(neox_config, architecture="neox", is_rm=False, pad_token_id=-1):
+     """take in a loaded yaml from NeoX and assign relevant values to HF config.
+     Returns: GPTNeoXConfig() object
+@@ -302,17 +317,12 @@ def create_config(neox_config, architecture="neox", is_rm=False, pad_token_id=-1
+             "setting for the Q/K/V and attention output projections."
+         )
+ 
+-    softmax_scale = get_key(neox_config, "attention_softmax_scale")
+-    if softmax_scale is not None:
+-        head_dim = get_key(neox_config, "hidden-size") / get_key(
+-            neox_config, "num-attention-heads"
+-        )
+-        if not math.isclose(softmax_scale, head_dim**-0.5, rel_tol=1e-6):
+-            raise NotImplementedError(
+-                f"attention_softmax_scale={softmax_scale} cannot be exported to "
+-                f"'{architecture}': its HF attention always scales scores by "
+-                f"1 / sqrt(head_dim) = {head_dim**-0.5:.6g}."
+-            )
++    _check_hf_attention_scale(
++        get_key(neox_config, "attention_softmax_scale"),
++        neox_config,
++        architecture,
++        "Config",
++    )
+ 
+     def gated_ffn_size(neox_config):
+         # The width of the gated MLP that NeoX builds (see ParallelMLP)
+@@ -552,6 +562,23 @@ def convert(
+     hf_config = create_config(
+         loaded_config, architecture=architecture, is_rm=is_rm, pad_token_id=pad_token_id
+     )
++    # Both sequential and pipeline saves put shared client state in this file.
++    # Read just the metadata before allocating the HF model or loading its weights.
++    rank_file = os.path.join(input_checkpoint_path, "mp_rank_00_model_states.pt")
++    if os.path.isfile(rank_file):
++        checkpoint_args = torch.load(
++            rank_file,
++            map_location="meta",
++            mmap=zipfile.is_zipfile(rank_file),
++            weights_only=False,
++        ).get("args", {})
++        if isinstance(checkpoint_args, dict):
++            _check_hf_attention_scale(
++                checkpoint_args.get("attention_softmax_scale"),
++                loaded_config,
++                architecture,
++                "Checkpoint",
++            )
+ 
+     if not is_rm:
+         hf_model = AutoModelForCausalLM.from_config(hf_config)

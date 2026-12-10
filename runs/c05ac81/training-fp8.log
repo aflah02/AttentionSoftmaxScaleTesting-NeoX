@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/logs/attention_softmax_scale_testing/train.py", line 75, in <module>
+    train(sys.argv[1], Path(sys.argv[2]).resolve())
+  File "/NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/logs/attention_softmax_scale_testing/train.py", line 63, in train
+    subprocess.run([sys.executable, "deepy.py", "train.py", str(config_path)],
+  File "/home/afkhan/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/NS/venvs/work/afkhan/gpt_neox_test/bin/python', 'deepy.py', 'train.py', '/NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/logs/attention_softmax_scale_testing/runs/c05ac81/training-fp8.yml']' returned non-zero exit status 1.

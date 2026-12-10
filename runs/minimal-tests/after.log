@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-9.1.1, pluggy-1.6.0 -- /NS/venvs/work/afkhan/gpt_neox_test/bin/python
+metadata: {'Python': '3.11.13', 'Platform': 'Linux-6.18.60.1.amd64-smp-x86_64-with-glibc2.41', 'Packages': {'pytest': '9.1.1', 'pluggy': '1.6.0'}, 'Plugins': {'cov': '7.1.0', 'forked': '1.7.5', 'metadata': '3.1.1', 'xdist': '3.8.0', 'html': '4.1.1'}}
+rootdir: /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox
+configfile: tests/pytest.ini
+plugins: cov-7.1.0, forked-1.7.5, metadata-3.1.1, xdist-3.8.0, html-4.1.1
+collecting ... collected 21 items
+
+tests/unit/test_attention_softmax_scale.py::test_global_attention_scale[None-False] PASSED [  4%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_scale[None-True] PASSED [  9%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_scale[1-False] PASSED [ 14%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_scale[0.08333333333333333-True] PASSED [ 19%]
+tests/unit/test_attention_softmax_scale.py::test_flash_attention_scale PASSED [ 23%]
+tests/unit/test_attention_softmax_scale.py::test_invalid_attention_scale[0] PASSED [ 28%]
+tests/unit/test_attention_softmax_scale.py::test_invalid_attention_scale[-0.1] PASSED [ 33%]
+tests/unit/test_attention_softmax_scale.py::test_invalid_attention_scale[inf] PASSED [ 38%]
+tests/unit/test_attention_softmax_scale.py::test_invalid_attention_scale[nan] PASSED [ 42%]
+tests/unit/test_attention_softmax_scale.py::test_parameterization_owns_attention_scale[mup-1.0-False] PASSED [ 47%]
+tests/unit/test_attention_softmax_scale.py::test_parameterization_owns_attention_scale[completep-2.0-True] PASSED [ 52%]
+tests/unit/test_attention_softmax_scale.py::test_scaling_helper_rejects_mup_override PASSED [ 57%]
+tests/unit/test_attention_softmax_scale.py::test_checkpoint_scale[implicit-default] PASSED [ 61%]
+tests/unit/test_attention_softmax_scale.py::test_checkpoint_scale[custom] PASSED [ 66%]
+tests/unit/test_attention_softmax_scale.py::test_export_rejects_unsupported_config_scale[neox] PASSED [ 71%]
+tests/unit/test_attention_softmax_scale.py::test_export_rejects_unsupported_config_scale[llama] PASSED [ 76%]
+tests/unit/test_attention_softmax_scale.py::test_export_rejects_unsupported_config_scale[mistral] PASSED [ 80%]
+tests/unit/test_attention_softmax_scale.py::test_export_checks_checkpoint_even_with_compatible_yaml[True-overrides0] PASSED [ 85%]
+tests/unit/test_attention_softmax_scale.py::test_export_checks_checkpoint_even_with_compatible_yaml[False-overrides1] PASSED [ 90%]
+tests/unit/test_attention_softmax_scale.py::test_te_softmax_scale_matches_dot_product_attention_init PASSED [ 95%]
+tests/unit/test_attention_softmax_scale.py::test_te_softmax_scale_backend_layout PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../../../tmp/DeeperSpeed-0c91f20406b27e5eb3e3eada16ea25f30149c7ff/deepspeed/runtime/config_utils.py:100
+../../../../../../../tmp/DeeperSpeed-0c91f20406b27e5eb3e3eada16ea25f30149c7ff/deepspeed/runtime/config_utils.py:100
+../../../../../../../tmp/DeeperSpeed-0c91f20406b27e5eb3e3eada16ea25f30149c7ff/deepspeed/runtime/config_utils.py:100
+../../../../../../../tmp/DeeperSpeed-0c91f20406b27e5eb3e3eada16ea25f30149c7ff/deepspeed/runtime/config_utils.py:100
+  /tmp/DeeperSpeed-0c91f20406b27e5eb3e3eada16ea25f30149c7ff/deepspeed/runtime/config_utils.py:100: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    fields = self.model_fields
+
+tests/unit/test_attention_softmax_scale.py::test_global_attention_scale[None-False]
+  /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/tests/conftest.py:43: UserWarning: Running test without verifying torch version, please provide an expected torch version with --torch_ver
+    warnings.warn(
+
+tests/unit/test_attention_softmax_scale.py::test_global_attention_scale[None-False]
+  /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/tests/conftest.py:52: UserWarning: Running test without verifying cuda version, please provide an expected cuda version with --cuda_ver
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/logs/attention_softmax_scale_testing/runs/minimal-tests/after.xml -
+================== 21 passed, 6 warnings in 76.58s (0:01:16) ===================

@@ -1,0 +1,15 @@
+Python 3.11.13
+Interpreter /NS/venvs/work/afkhan/gpt_neox_test/bin/python
+CPU torch 2.13.0+cpu
+CPU deepspeed 0.16.5+91d1c55b
+CPU transformers 4.38.0
+CPU pytest 9.1.1
+GPU package overlay /NS/venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages
+GPU torch 2.5.1+cu121
+GPU deepspeed 0.16.5+91d1c55b
+GPU transformers 4.38.0
+GPU pytest 9.1.1
+GPU flash-attn 2.6.3
+GPU transformer-engine 1.12.0
+GPU nvidia-cudnn-cu12 9.1.0.70
+CUDA compiler /tmp/cuda_nvcc-linux-x86_64-12.1.105-archive/bin/nvcc

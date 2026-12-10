@@ -1,0 +1,35 @@
+[2026-12-10 14:46:53,926] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+Unable to import Mamba kernels. Install them from our requirements/requirements-mamba.txt,     or directly from https://github.com/state-spaces/mamba
+[2026-12-10 14:47:47,035] [INFO] [comm.py:658:init_distributed] cdb=None
+[2026-12-10 14:47:47,035] [INFO] [comm.py:689:init_distributed] Initializing TorchBackend in DeepSpeed with backend nccl
+> initializing model parallel with size 1
+[2026-12-10 14:47:47,044] [INFO] [checkpointing.py:229:model_parallel_cuda_manual_seed] > initializing model parallel cuda seeds on global rank 0, model parallel rank 0, and data parallel rank 0 with model parallel seed: 2949 and data parallel seed: 231
+PASS backend='global' kv_heads=4 scale=None layer_scaling=False segments=(0, 32) output_rel_l2=0.003928 max_grad_rel_l2=0.004572
+PASS backend='global' kv_heads=4 scale=None layer_scaling=False cached_decode_rel_l2=0.004723
+PASS backend='global' kv_heads=4 scale=0.125 layer_scaling=False segments=(0, 32) output_rel_l2=0.003928 max_grad_rel_l2=0.004572
+PASS backend='global' kv_heads=4 scale=0.125 layer_scaling=False cached_decode_rel_l2=0.004723
+PASS backend='global' kv_heads=4 scale=0.08333333333333333 layer_scaling=False segments=(0, 32) output_rel_l2=0.003575 max_grad_rel_l2=0.004246
+PASS backend='global' kv_heads=4 scale=0.08333333333333333 layer_scaling=False cached_decode_rel_l2=0.003561
+PASS backend='global' kv_heads=4 scale=1.0 layer_scaling=False segments=(0, 32) output_rel_l2=0.008106 max_grad_rel_l2=0.020334
+PASS backend='global' kv_heads=4 scale=1.0 layer_scaling=False cached_decode_rel_l2=0.015275
+PASS backend='global' kv_heads=2 scale=0.08333333333333333 layer_scaling=True segments=(0, 32) output_rel_l2=0.003636 max_grad_rel_l2=0.004404
+PASS backend='global' kv_heads=2 scale=0.08333333333333333 layer_scaling=True cached_decode_rel_l2=0.003239
+PASS backend='flash' kv_heads=4 scale=None layer_scaling=False segments=(0, 32) output_rel_l2=0.003476 max_grad_rel_l2=0.004215
+PASS backend='flash' kv_heads=4 scale=None layer_scaling=False segments=(0, 9, 32) output_rel_l2=0.003272 max_grad_rel_l2=0.004173
+PASS backend='flash' kv_heads=4 scale=None layer_scaling=False cached_decode_rel_l2=0.003852
+PASS backend='flash' kv_heads=4 scale=0.125 layer_scaling=False segments=(0, 32) output_rel_l2=0.003476 max_grad_rel_l2=0.004215
+PASS backend='flash' kv_heads=4 scale=0.125 layer_scaling=False segments=(0, 9, 32) output_rel_l2=0.003272 max_grad_rel_l2=0.004173
+PASS backend='flash' kv_heads=4 scale=0.125 layer_scaling=False cached_decode_rel_l2=0.003852
+PASS backend='flash' kv_heads=4 scale=0.08333333333333333 layer_scaling=False segments=(0, 32) output_rel_l2=0.003305 max_grad_rel_l2=0.003828
+PASS backend='flash' kv_heads=4 scale=0.08333333333333333 layer_scaling=False segments=(0, 9, 32) output_rel_l2=0.003050 max_grad_rel_l2=0.003709
+PASS backend='flash' kv_heads=4 scale=0.08333333333333333 layer_scaling=False cached_decode_rel_l2=0.003412
+PASS backend='flash' kv_heads=4 scale=1.0 layer_scaling=False segments=(0, 32) output_rel_l2=0.005546 max_grad_rel_l2=0.018055
+PASS backend='flash' kv_heads=4 scale=1.0 layer_scaling=False segments=(0, 9, 32) output_rel_l2=0.005544 max_grad_rel_l2=0.013280
+PASS backend='flash' kv_heads=4 scale=1.0 layer_scaling=False cached_decode_rel_l2=0.003093
+PASS backend='flash' kv_heads=2 scale=0.08333333333333333 layer_scaling=True segments=(0, 32) output_rel_l2=0.003342 max_grad_rel_l2=0.004363
+PASS backend='flash' kv_heads=2 scale=0.08333333333333333 layer_scaling=True segments=(0, 9, 32) output_rel_l2=0.003242 max_grad_rel_l2=0.004245
+PASS backend='flash' kv_heads=2 scale=0.08333333333333333 layer_scaling=True cached_decode_rel_l2=0.003305
+PASS backend='te' kv_heads=4 scale=None layer_scaling=False segments=(0, 32) output_rel_l2=0.003476 max_grad_rel_l2=0.004215
+PASS backend='te' kv_heads=4 scale=0.125 layer_scaling=False segments=(0, 32) output_rel_l2=0.003476 max_grad_rel_l2=0.004215
+PASS backend='te' kv_heads=4 scale=0.08333333333333333 layer_scaling=False segments=(0, 32) output_rel_l2=0.003305 max_grad_rel_l2=0.003713
+PASS backend='te' kv_heads=4 scale=1.0 layer_scaling=False segments=(0, 32) output_rel_l2=0.005546 max_grad_rel_l2=0.018055

@@ -1,0 +1,8 @@
+[2026-12-10 14:49:21,786] [WARNING] [real_accelerator.py:194:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+[2026-12-10 14:49:21,835] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cpu (auto detect)
+[2026-12-10 14:49:21,938] [WARNING] [real_accelerator.py:194:get_accelerator] Setting accelerator to CPU. If you have GPU or other accelerator, we were unable to detect it.
+[2026-12-10 14:49:21,940] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cpu (auto detect)
+deepspeed 0.16.5+0c91f204 /tmp/DeeperSpeed-0c91f20406b27e5eb3e3eada16ea25f30149c7ff/deepspeed/__init__.py
+transformers 4.51.3 /tmp/neox-attention-scale-pinned-0wm00LOT/site/transformers/__init__.py
+tokenizers 0.21.1 /tmp/neox-attention-scale-pinned-0wm00LOT/site/tokenizers/__init__.py
+huggingface_hub 0.30.2 /tmp/neox-attention-scale-pinned-0wm00LOT/site/huggingface_hub/__init__.py

@@ -1,0 +1,3 @@
+PASS step=1 loss=1.089137E+01 skipped=0 nan=0
+PASS step=2 loss=1.067267E+01 skipped=0 nan=0
+PASS step=3 loss=1.054017E+01 skipped=0 nan=0

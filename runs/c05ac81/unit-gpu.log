@@ -1,0 +1,89 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-9.1.1, pluggy-1.6.0 -- /NS/venvs/work/afkhan/gpt_neox_test/bin/python
+metadata: {'Python': '3.11.13', 'Platform': 'Linux-6.18.60.1.amd64-smp-x86_64-with-glibc2.41', 'Packages': {'pytest': '9.1.1', 'pluggy': '1.6.0'}, 'Plugins': {'cov': '7.1.0', 'forked': '1.7.5', 'metadata': '3.1.1', 'xdist': '3.8.0', 'html': '4.1.1'}}
+rootdir: /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox
+configfile: tests/pytest.ini
+plugins: cov-7.1.0, forked-1.7.5, metadata-3.1.1, xdist-3.8.0, html-4.1.1
+collecting ... collected 26 items
+
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-0.08333333333333333] PASSED [  3%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-0.5] PASSED [  7%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-1.0] PASSED [ 11%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[True-0.08333333333333333] PASSED [ 15%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[True-0.5] PASSED [ 19%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[True-1.0] PASSED [ 23%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_is_unchanged_by_default PASSED [ 26%]
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_rejects_mup PASSED [ 30%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[None-False] PASSED [ 34%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[0.08333333333333333-False] PASSED [ 38%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[1-False] PASSED [ 42%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[0.08333333333333333-True] PASSED [ 46%]
+tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[1.0-True] PASSED [ 50%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_accepts_an_int PASSED [ 53%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[0] PASSED [ 57%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[-0.1] PASSED [ 61%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[inf] PASSED [ 65%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[nan] PASSED [ 69%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_rejects_mup[mup] PASSED [ 73%]
+tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_rejects_mup[completep] PASSED [ 76%]
+tests/unit/test_attention_softmax_scale.py::test_export_rejects_a_non_default_scale[neox] PASSED [ 80%]
+tests/unit/test_attention_softmax_scale.py::test_export_rejects_a_non_default_scale[llama] PASSED [ 84%]
+tests/unit/test_attention_softmax_scale.py::test_export_rejects_a_non_default_scale[mistral] PASSED [ 88%]
+tests/unit/test_attention_softmax_scale.py::test_export_accepts_the_default_scale PASSED [ 92%]
+tests/unit/test_attention_softmax_scale.py::test_te_softmax_scale_matches_dot_product_attention_init PASSED [ 96%]
+tests/unit/test_attention_softmax_scale.py::test_te_softmax_scale_rejects_unknown_attention_layout PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+  /NS/venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    fields = self.model_fields
+
+<string>:8
+  <string>:8: PytestDeprecationWarning: A private pytest class or function was used.
+
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-0.08333333333333333]
+  /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/tests/conftest.py:43: UserWarning: Running test without verifying torch version, please provide an expected torch version with --torch_ver
+    warnings.warn(
+
+tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-0.08333333333333333]
+  /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/tests/conftest.py:52: UserWarning: Running test without verifying cuda version, please provide an expected cuda version with --cuda_ver
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+____________________ test_export_accepts_the_default_scale _____________________
+----------------------------- Captured stdout call -----------------------------
+> building CharLevelTokenizer tokenizer ...
+ > padded vocab (size: 512) with 0 dummy tokens (new size: 512)
+- generated xml file: /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/logs/attention_softmax_scale_testing/runs/c05ac81/unit-gpu.xml -
+=========================== short test summary info ============================
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-0.08333333333333333]
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-0.5]
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[False-1.0]
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[True-0.08333333333333333]
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[True-0.5]
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_uses_configured_scale[True-1.0]
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_is_unchanged_by_default
+PASSED tests/unit/test_attention_softmax_scale.py::test_get_attention_scaling_rejects_mup
+PASSED tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[None-False]
+PASSED tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[0.08333333333333333-False]
+PASSED tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[1-False]
+PASSED tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[0.08333333333333333-True]
+PASSED tests/unit/test_attention_softmax_scale.py::test_global_attention_applies_configured_scale[1.0-True]
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_accepts_an_int
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[0]
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[-0.1]
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[inf]
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_must_be_positive[nan]
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_rejects_mup[mup]
+PASSED tests/unit/test_attention_softmax_scale.py::test_attention_softmax_scale_rejects_mup[completep]
+PASSED tests/unit/test_attention_softmax_scale.py::test_export_rejects_a_non_default_scale[neox]
+PASSED tests/unit/test_attention_softmax_scale.py::test_export_rejects_a_non_default_scale[llama]
+PASSED tests/unit/test_attention_softmax_scale.py::test_export_rejects_a_non_default_scale[mistral]
+PASSED tests/unit/test_attention_softmax_scale.py::test_export_accepts_the_default_scale
+PASSED tests/unit/test_attention_softmax_scale.py::test_te_softmax_scale_matches_dot_product_attention_init
+PASSED tests/unit/test_attention_softmax_scale.py::test_te_softmax_scale_rejects_unknown_attention_layout
+======================= 26 passed, 7 warnings in 57.24s ========================

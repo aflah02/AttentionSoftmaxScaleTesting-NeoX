@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-9.1.1, pluggy-1.6.0 -- /NS/venvs/work/afkhan/gpt_neox_test/bin/python
+metadata: {'Python': '3.11.13', 'Platform': 'Linux-6.18.60.1.amd64-smp-x86_64-with-glibc2.41', 'Packages': {'pytest': '9.1.1', 'pluggy': '1.6.0'}, 'Plugins': {'cov': '7.1.0', 'forked': '1.7.5', 'metadata': '3.1.1', 'xdist': '3.8.0', 'html': '4.1.1'}}
+rootdir: /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox
+configfile: tests/pytest.ini
+plugins: cov-7.1.0, forked-1.7.5, metadata-3.1.1, xdist-3.8.0, html-4.1.1
+collecting ... [2026-12-10 14:57:45,994] [INFO] [real_accelerator.py:239:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+Unable to import Mamba kernels. Install them from our requirements/requirements-mamba.txt,     or directly from https://github.com/state-spaces/mamba
+collected 1 item
+
+logs/attention_softmax_scale_testing/test_fp8.py::test_fp8_attention_scale output relative_l2_to_constructor=0 relative_l2_to_default=5.3576
+qkv_gradient relative_l2_to_constructor=0 relative_l2_to_default=13.2457
+PASSED
+
+=============================== warnings summary ===============================
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+../../../../../../venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100
+  /NS/venvs/work/afkhan/neox_te_rope_pct_env/lib/python3.11/site-packages/deepspeed/runtime/config_utils.py:100: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    fields = self.model_fields
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+___________________________ test_fp8_attention_scale ___________________________
+------------------------------ Captured log call -------------------------------
+DEBUG    DotProductAttention:attention.py:394 Running with config={'transformer_engine_version': '1.12.0', 'compute_capability': 'sm90', 'flash_attn_version': '2.6.3', 'flash_attn_3_version': 'not installed', 'cudnn_version': '9.1.0', 'qkv_type': <class 'torch.Tensor'>, 'qkv_dtype': torch.bfloat16, 'qkv_layout': 't3hd', 'batch_size': 2, 'num_heads': 4, 'num_gqa_groups': 4, 'max_seqlen_q': 128, 'max_seqlen_kv': 128, 'head_dim_qk': 64, 'head_dim_v': 64, 'attn_mask_type': 'padding', 'window_size': (-1, -1), 'alibi_slopes_shape': None, 'core_attention_bias_type': 'no_bias', 'core_attention_bias_shape': None, 'core_attention_bias_requires_grad': False, 'pad_between_seqs': False, 'attention_dropout': 0.0, 'context_parallel': False, 'deterministic': False, 'is_training': True, 'fp8': True, 'fp8_meta': {'fp8_checkpoint': True, 'fp8_group': None, 'recipe': margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False, 'num_gemms': 3, 'fp8_max_fwd': 448, 'fp8_max_bwd': 57344, 'scaling_fwd': <transformer_engine_torch.FP8TensorMeta object at 0x777bd9cc59b0>, 'scaling_bwd': <transformer_engine_torch.FP8TensorMeta object at 0x777bd9cc46b0>, 'buffer_index_and_autocast_key': [0, 'forward_False_margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False:6066293187070', 0, 'backward_False_margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False:6066293187070']}, 'NVTE_FP8_DPA_BWD': 1}
+DEBUG    DotProductAttention:attention.py:407 Disabling FlashAttention due to NVTE_FLASH_ATTN=0
+DEBUG    DotProductAttention:attention.py:411 Disabling UnfusedDotProductAttention due to NVTE_UNFUSED_ATTN=0
+DEBUG    DotProductAttention:attention.py:912 Available backends = {FlashAttention=False, FusedAttention=True (sub-backend 2), UnfusedDotProductAttention=False}
+DEBUG    DotProductAttention:attention.py:962 Selected backend = FusedAttention (sub-backend 2)
+INFO     DotProductAttention:attention.py:8092 Running with FusedAttention backend (sub-backend 2)
+DEBUG    DotProductAttention:attention.py:394 Running with config={'transformer_engine_version': '1.12.0', 'compute_capability': 'sm90', 'flash_attn_version': '2.6.3', 'flash_attn_3_version': 'not installed', 'cudnn_version': '9.1.0', 'qkv_type': <class 'torch.Tensor'>, 'qkv_dtype': torch.bfloat16, 'qkv_layout': 't3hd', 'batch_size': 2, 'num_heads': 4, 'num_gqa_groups': 4, 'max_seqlen_q': 128, 'max_seqlen_kv': 128, 'head_dim_qk': 64, 'head_dim_v': 64, 'attn_mask_type': 'padding', 'window_size': (-1, -1), 'alibi_slopes_shape': None, 'core_attention_bias_type': 'no_bias', 'core_attention_bias_shape': None, 'core_attention_bias_requires_grad': False, 'pad_between_seqs': False, 'attention_dropout': 0.0, 'context_parallel': False, 'deterministic': False, 'is_training': True, 'fp8': True, 'fp8_meta': {'fp8_checkpoint': True, 'fp8_group': None, 'recipe': margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False, 'num_gemms': 3, 'fp8_max_fwd': 448, 'fp8_max_bwd': 57344, 'scaling_fwd': <transformer_engine_torch.FP8TensorMeta object at 0x777bda187eb0>, 'scaling_bwd': <transformer_engine_torch.FP8TensorMeta object at 0x777bd9cc67b0>, 'buffer_index_and_autocast_key': [1, 'forward_False_margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False:6066293187070', 1, 'backward_False_margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False:6066293187070']}, 'NVTE_FP8_DPA_BWD': 1}
+DEBUG    DotProductAttention:attention.py:407 Disabling FlashAttention due to NVTE_FLASH_ATTN=0
+DEBUG    DotProductAttention:attention.py:411 Disabling UnfusedDotProductAttention due to NVTE_UNFUSED_ATTN=0
+DEBUG    DotProductAttention:attention.py:912 Available backends = {FlashAttention=False, FusedAttention=True (sub-backend 2), UnfusedDotProductAttention=False}
+DEBUG    DotProductAttention:attention.py:962 Selected backend = FusedAttention (sub-backend 2)
+INFO     DotProductAttention:attention.py:8092 Running with FusedAttention backend (sub-backend 2)
+DEBUG    DotProductAttention:attention.py:394 Running with config={'transformer_engine_version': '1.12.0', 'compute_capability': 'sm90', 'flash_attn_version': '2.6.3', 'flash_attn_3_version': 'not installed', 'cudnn_version': '9.1.0', 'qkv_type': <class 'torch.Tensor'>, 'qkv_dtype': torch.bfloat16, 'qkv_layout': 't3hd', 'batch_size': 2, 'num_heads': 4, 'num_gqa_groups': 4, 'max_seqlen_q': 128, 'max_seqlen_kv': 128, 'head_dim_qk': 64, 'head_dim_v': 64, 'attn_mask_type': 'padding', 'window_size': (-1, -1), 'alibi_slopes_shape': None, 'core_attention_bias_type': 'no_bias', 'core_attention_bias_shape': None, 'core_attention_bias_requires_grad': False, 'pad_between_seqs': False, 'attention_dropout': 0.0, 'context_parallel': False, 'deterministic': False, 'is_training': True, 'fp8': True, 'fp8_meta': {'fp8_checkpoint': True, 'fp8_group': None, 'recipe': margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False, 'num_gemms': 3, 'fp8_max_fwd': 448, 'fp8_max_bwd': 57344, 'scaling_fwd': <transformer_engine_torch.FP8TensorMeta object at 0x777bd9c27b30>, 'scaling_bwd': <transformer_engine_torch.FP8TensorMeta object at 0x777bda0491f0>, 'buffer_index_and_autocast_key': [2, 'forward_False_margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False:6066293187070', 2, 'backward_False_margin=0, format=HYBRID, amax_history_len=1024, wgrad_override=False, fp8_dpa=True, fp8_mha=False:6066293187070']}, 'NVTE_FP8_DPA_BWD': 1}
+DEBUG    DotProductAttention:attention.py:407 Disabling FlashAttention due to NVTE_FLASH_ATTN=0
+DEBUG    DotProductAttention:attention.py:411 Disabling UnfusedDotProductAttention due to NVTE_UNFUSED_ATTN=0
+DEBUG    DotProductAttention:attention.py:912 Available backends = {FlashAttention=False, FusedAttention=True (sub-backend 2), UnfusedDotProductAttention=False}
+DEBUG    DotProductAttention:attention.py:962 Selected backend = FusedAttention (sub-backend 2)
+INFO     DotProductAttention:attention.py:8092 Running with FusedAttention backend (sub-backend 2)
+- generated xml file: /NS/llm-pretraining/work/afkhan/GPT-NeoX-Dev/TorchRun_Support/gpt-neox/logs/attention_softmax_scale_testing/runs/c05ac81/fp8-kernel.xml -
+=========================== short test summary info ============================
+PASSED logs/attention_softmax_scale_testing/test_fp8.py::test_fp8_attention_scale
+=================== 1 passed, 4 warnings in 65.06s (0:01:05) ===================
