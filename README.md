@@ -1,14 +1,23 @@
 # Attention softmax scale in GPT-NeoX
 
-Tested `aflah02:attention_softmax_scale` at `c05ac81` against its merge base `1a84247`. The option replaces the usual `1 / sqrt(head_dim)` multiplier on attention scores. [Tested commit](runs/c05ac81/commit.txt) · [Merge base](runs/c05ac81/base.txt)
+As of December 10, 2026, `aflah02:attention_softmax_scale` is at **`1f16368`** and upstream PR #1609 is open as a draft. The branch adds `attention_softmax_scale` to override the usual `1 / sqrt(head_dim)` multiplier. New checkpoints record the scale so NeoX can reject incompatible resumes and Hugging Face exports. [Branch revision](https://github.com/aflah02/gpt-neox/commit/1f1636833cc2d6b3d8c19086a607d062cf39c2a8) · [Upstream PR #1609](https://github.com/EleutherAI/gpt-neox/pull/1609)
 
-## Checkpoint guard verification
+## Verification for `1f16368`
 
-With the checkpoint guard applied, a two-layer H100 model trained at scale 1.0 recorded that value in its native checkpoint. Loading at step 2 with the original configuration reproduced every logit exactly. Both an omitted scale (effective 0.25) and an explicit 0.5 stopped resume with an error reporting the saved and requested values. A legacy checkpoint with the field removed still loaded with the original YAML and reproduced the same logits. [H100 run](runs/checkpoint-guard/checkpoint.log) · [Tested changes](runs/checkpoint-guard/tested.patch)
+- All **21 attention-scale cases passed on H100**. The suite compares native attention and FlashAttention against an independent causal softmax calculation, exercises FlashAttention during training, evaluation and packed-sequence processing, and checks the NeoX Transformer Engine wrapper against TE's public constructor. [H100 unit results](runs/minimal-tests/after.log)
+- The **CPU run passed 22 cases**, including the pipeline converter tests. FlashAttention was skipped with CUDA disabled, and the CPU runner deselected both Transformer Engine cases. [CPU results](runs/minimal-tests/cpu.log)
+- Consolidating 36 cases to 21 raised branch coverage from 32/38 to **38/38** and line coverage from 44/50 to **50/50** across the six functions that handle scaling, validation, resume and export. [Coverage by function](runs/minimal-tests/coverage.md)
+- **End-to-end FP8 training remains unverified.** On both `c05ac81` and its merge base, Transformer Engine stopped before the first optimizer step while reading a missing `tp_group`. [Branch output](runs/c05ac81/training-fp8-output.log) · [Merge-base output](runs/c05ac81/base-fp8-output.log)
 
-The HF converter rejected the non-default scale both when the YAML specified 1.0 and when it omitted the field. CPU tests cover sequential and pipeline exports, layer-only checkpoints, and equivalence between the omitted and explicit standard default. [CPU report](runs/checkpoint-guard/cpu.xml) · [GPU unit report](runs/checkpoint-guard/unit-gpu.xml)
+The checkpoint and consolidated unit runs took place before the changes were committed as `1f16368`, so their revision files show the parent, `c05ac81`. [Checkpoint run revision](runs/checkpoint-guard/commit.txt) · [Checkpoint patch](runs/checkpoint-guard/tested.patch) · [Unit run revision](runs/minimal-tests/commit.txt)
 
-## Original checkpoint and export finding at `c05ac81`
+### Checkpoint resume and Hugging Face export
+
+A two-layer H100 model trained at scale **1.0** saved that value in its checkpoint. With 64 hidden units and four heads, its head dimension is 16 and its default scale is **0.25**. Resuming at step 2 with 1.0 reproduced every logit exactly. NeoX rejected both an omitted scale (effective 0.25) and an explicit 0.5. Both errors reported the saved and requested values. Legacy checkpoints lack this field, so they still rely on the original training configuration. The legacy test reproduced every logit with that configuration. [H100 checkpoint run](runs/checkpoint-guard/checkpoint.log)
+
+The GPT-NeoX, Llama and Mistral export targets use `1 / sqrt(head_dim)`. The converter checks both the YAML and the saved checkpoint scale. In the H100 probe, it rejected 1.0 whether the YAML specified or omitted it. The unit suite also checks sequential and pipeline checkpoint layouts and explicitly setting the YAML scale to the supported default. [Export probe](runs/checkpoint-guard/checkpoint.log) · [Converter tests](runs/minimal-tests/cpu.log)
+
+## Before the fix at `c05ac81`
 
 A two-layer FP32 model trained with `attention_softmax_scale=1.0` completed two AdamW updates. The checkpoint recorded the layer and head counts, but omitted the attention scale from its fixed arguments. I loaded the same weights at step 2 and evaluated the same 12 tokens in each case. For this model the default scale is 0.25. The measurements below use the repository's pinned DeeperSpeed `0c91f204` and Transformers `4.51.3`. [Checkpoint probe](checkpoint.py) · [Pinned run](runs/c05ac81-pinned/checkpoint.log) · [Versions](runs/c05ac81-pinned/environment.txt)
 
@@ -19,9 +28,9 @@ A two-layer FP32 model trained with `attention_softmax_scale=1.0` completed two 
 | Export to Hugging Face with the original YAML | The converter rejected scale 1.0 and identified 0.25 as the supported value. |
 | Export with the setting omitted from the YAML | Conversion succeeded. The largest absolute logit difference from the trained model was **1.55154192**. The export matched native default-scale logits within **0.00000120**. |
 
-The checkpoint group's exit code is 1 because its final assertion catches the two silent changes. The older test environment reproduced both. Retain the training YAML when resuming a custom-scale model. The converter checks the scale supplied in its input YAML. [Earlier environment](runs/c05ac81/checkpoint.log) · [Checkpoint save and load](../../megatron/checkpointing.py) · [HF converter](../../tools/ckpts/convert_neox_to_hf.py)
+At this revision the converter checked only the scale supplied in the YAML. The checkpoint probe exited with code 1 because it detected both silent changes. A second environment reproduced them. [Earlier environment](runs/c05ac81/checkpoint.log) · [Converter at `c05ac81`](https://github.com/aflah02/gpt-neox/blob/c05ac81151b0f052b2a1a8d6b83e078611f98526/tools/ckpts/convert_neox_to_hf.py)
 
-## Attention and training results
+## Attention and training results at `c05ac81`
 
 | Check | Result |
 | --- | --- |
@@ -36,7 +45,13 @@ The numerical comparisons used a 64-dimensional head with the setting omitted, i
 
 ## Reproduce
 
-From the tested branch, use a NeoX environment with pytest, CUDA, FlashAttention and Transformer Engine. The CPU profile also works with a CPU-only PyTorch installation. The training profiles read the GPT-2 vocabulary and WikiText-2 mmap fixture from the adjacent `inter_document_attention_1b_smoke/data` directory. Each launch uses a temporary copy for generated indices and build products. [Package versions](runs/c05ac81/environment.txt) · [Training harness](train.py)
+Run these commands from the root of the NeoX checkout at `1f16368`. The runner expects this testing repository under `logs/attention_softmax_scale_testing` and reads the NeoX `upstream/main` ref to identify the merge base. A fresh checkout needs this clone step.
+
+```bash
+git clone https://github.com/aflah02/AttentionSoftmaxScaleTesting-NeoX.git logs/attention_softmax_scale_testing
+```
+
+Use a NeoX environment with pytest, CUDA, FlashAttention and Transformer Engine. The CPU profile also works with a CPU-only PyTorch installation. The training profiles read the GPT-2 vocabulary and WikiText-2 mmap fixture from the adjacent `inter_document_attention_1b_smoke/data` directory. Each launch uses a temporary copy for generated indices and build products. [Package versions](runs/c05ac81/environment.txt) · [Training harness](train.py)
 
 ```bash
 bash logs/attention_softmax_scale_testing/run.sh cpu
@@ -64,4 +79,4 @@ export TRITON_CACHE_DIR="$CUDA_HOME/triton"
 bash logs/attention_softmax_scale_testing/run.sh
 ```
 
-For the pinned rerun, the same interpreter and CUDA libraries were used with the DeeperSpeed source at `0c91f204` and Transformers `4.51.3` ahead of the existing packages on the Python search path. In an environment with the repository requirements installed directly, run `bash logs/attention_softmax_scale_testing/run.sh cpu checkpoint`. [Requirements](../../requirements/requirements.txt) · [Resolved package paths](runs/c05ac81-pinned/environment.txt)
+For the pinned rerun, the same interpreter and CUDA libraries were used with the DeeperSpeed source at `0c91f204` and Transformers `4.51.3` ahead of the existing packages on the Python search path. In an environment with the repository requirements installed directly, run `bash logs/attention_softmax_scale_testing/run.sh cpu checkpoint`. [NeoX requirements](https://github.com/aflah02/gpt-neox/blob/1f1636833cc2d6b3d8c19086a607d062cf39c2a8/requirements/requirements.txt) · [Resolved package paths](runs/c05ac81-pinned/environment.txt)
